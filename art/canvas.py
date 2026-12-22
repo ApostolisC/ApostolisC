@@ -74,11 +74,11 @@ class Loop:
 
 
 def document(width, height, title, description, style, defs, body):
+    # no rule for prefers-reduced-motion: Windows can report it over Remote Desktop too, and then nothing moved
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
         f'role="img" aria-labelledby="t d"><title id="t">{escape(title)}</title><desc id="d">{escape(description)}</desc>'
-        f"<style>.e{{fill:none;stroke-linecap:round;stroke-linejoin:round}}{style}"
-        "@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>"
+        f"<style>.e{{fill:none;stroke-linecap:round;stroke-linejoin:round}}{style}</style>"
         f"<defs>{defs}</defs>"
         f'<rect width="{width}" height="{height}" fill="{BG}"/>{body}'
         f'<rect x=".5" y=".5" width="{width - 1}" height="{height - 1}" fill="none" stroke="{LINE}"/></svg>\n')
