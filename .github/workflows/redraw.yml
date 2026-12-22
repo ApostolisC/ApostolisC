@@ -1,0 +1,44 @@
+name: Redraw the profile
+
+on:
+  # GitHub may pause a schedule after 60 days without activity in the repository.
+  # The Actions tab has a button that turns it back on.
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["art/**", "redraw.py", ".github/workflows/redraw.yml"]
+
+permissions: {}
+
+concurrency:
+  group: redraw
+  cancel-in-progress: true
+
+jobs:
+  redraw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # push the pictures to the output branch
+    env:
+      GITHUB_TOKEN: ${{ github.token }} # the only token, and it sees public data only
+    steps:
+      # No third-party actions, so there is nothing to pin or update.
+      - name: Get the code
+        run: git clone --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+
+      - name: Draw
+        run: python3 redraw.py output
+
+      - name: Publish to the output branch
+        working-directory: output
+        run: |
+          git init --quiet --initial-branch output
+          git add .
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet --message "Redraw"
+          gh auth setup-git
+          git push --quiet --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" output
